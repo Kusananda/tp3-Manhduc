@@ -6,6 +6,7 @@ authors = [{ name = "Ismail Lachheb", email = "ismail.lachheb@epita.fr" }]
 readme = "README.md"
 requires-python = ">=3.10"
 dependencies = [
+    "guelmimcq==0.3.1",
     "requests>=2.28.0",
 ]
 

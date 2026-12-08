@@ -4,6 +4,8 @@ Lead Test Engineer: Student C
 Lead Implementation Engineer: Student A
 """
 
+from unittest.mock import Mock
+
 import pytest
 import requests
 from campuspay.exceptions import (
@@ -134,3 +136,16 @@ def test_pay_with_discount_notification_failure_rolls_back(monkeypatch, funded_r
         service.pay_with_discount("alice.epita", 1000, "Algorithms Book")
 
     assert funded_repo.get_wallet("alice.epita").balance_cents == 5000
+
+
+def test_pay_with_discount_empty_api_key_rolls_back(monkeypatch, funded_repo):
+    monkeypatch.setenv("CAMPUSPAY_API_KEY", "")
+    post = Mock(return_value=DummyResponse())
+    monkeypatch.setattr(requests, "post", post)
+    service = PaymentService(funded_repo)
+
+    with pytest.raises(MissingApiKeyError, match="CAMPUSPAY_API_KEY not configured"):
+        service.pay_with_discount("alice.epita", 1000, "Algorithms Book")
+
+    assert funded_repo.get_wallet("alice.epita").balance_cents == 5000
+    post.assert_not_called()

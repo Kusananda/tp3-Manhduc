@@ -59,6 +59,13 @@ def test_transfer_success(funded_repo):
     assert funded_repo.get_wallet("bob.epita").balance_cents == 3500
 
 
+def test_transfer_entire_sender_balance(funded_repo):
+    funded_repo.transfer("bob.epita", "alice.epita", 2000)
+
+    assert funded_repo.get_wallet("bob.epita").balance_cents == 0
+    assert funded_repo.get_wallet("alice.epita").balance_cents == 7000
+
+
 def test_transfer_insufficient_funds_leaves_balances_untouched(funded_repo):
     """Verify ATOMICITY: when the sender lacks funds, InsufficientFundsError is raised
     AND both accounts keep their exact original balance.
